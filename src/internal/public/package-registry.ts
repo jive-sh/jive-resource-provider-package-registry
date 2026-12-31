@@ -77,6 +77,7 @@ export const packageRegistry = defineResourceProvider({
       listedIn: "everything",
       idAfterChanges: () => "unchanged",
       permissions: ["read"],
+      permissionCapabilities: { read: ["Read organization names and scopes", "List organizations on the registry"] },
       requires: { create: "read", get: "read", list: "read", update: "read", remove: "read" },
       operations: {},
     }),
@@ -93,6 +94,18 @@ export const packageRegistry = defineResourceProvider({
       listedIn: { id: scopeId, readId: ({ scope }) => scopeId.parseId(scope), write: (parent, { parts }) => ({ ...parent, scope: parts.scope }) },
       idAfterChanges: () => "unchanged",
       permissions: ["publish", "administer"],
+      permissionCapabilities: {
+        publish: [
+          "Create new packages with initial visibility and trusted publishers",
+          "Read package details, visibility, and trusted publishers",
+          "List packages under a scope",
+        ],
+        administer: [
+          "Update visibility and trusted publishers on existing packages",
+          "Set up packages and register trusted publishing for linked repositories",
+          "Remove or unpublish packages",
+        ],
+      },
       requires: { create: "publish", get: "publish", list: "publish", update: "administer", remove: "administer" },
       setup: {
         ...SETUP_DEFAULTS,

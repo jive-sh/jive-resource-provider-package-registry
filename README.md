@@ -26,6 +26,19 @@ wouldn't take is refused, so it can't reach another package's address. A package
 that may publish it by their own identity, with no registry token; each one read back is `validated` once it has
 published.
 
+### Permission capabilities
+
+Each resource type declares plain-English `permissionCapabilities` for every permission so the Jive app can explain
+what a grant allows:
+
+- `organization`:
+  - `read`: read organization names and scopes; list organizations on the registry.
+- `package`:
+  - `publish`: create new packages with initial visibility and trusted publishers; read package details, visibility, and
+    trusted publishers; list packages under a scope.
+  - `administer`: update visibility and trusted publishers on existing packages; set up packages and register trusted
+    publishing for linked repositories; remove or unpublish packages.
+
 ### Cross-resource `package.setup`
 
 When an organization wires a `package-registry.package` resource to a `git-host.repository` resource and deploys, the

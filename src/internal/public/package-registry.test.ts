@@ -221,6 +221,10 @@ test("extractResourceProviderManifest and validateResourceProvider serialize pac
 
   expect("setup" in maybeEncodedOrg.value).toBe(false);
   expect("setup" in maybeEncodedPkg.value).toBe(true);
+  expect("permissionCapabilities" in maybeEncodedOrg.value).toBe(true);
+  expect("permissionCapabilities" in maybeEncodedPkg.value).toBe(true);
+  expect(maybeEncodedOrg.value.permissionCapabilities).toEqual(organization.permissionCapabilities);
+  expect(maybeEncodedPkg.value.permissionCapabilities).toEqual(pkg.permissionCapabilities);
 
   const decoded = Schema.decodeUnknownSync(ResourceProviderManifestSchema, { onExcessProperty: "error" })(encoded);
   expect(decoded).toEqual(manifest);
@@ -279,5 +283,27 @@ describe("what a grant on an organization or a package is checked against", () =
     expect(pkg.requires).toEqual({ create: "publish", get: "publish", list: "publish", update: "administer", remove: "administer" });
     expect(Option.map(pkg.setup, (setup) => setup.requires)).toEqual(Option.some("administer"));
     expect(pkg.operations).toEqual({});
+  });
+
+  test("every resource type declares non-empty permissionCapabilities covering all of its permissions", () => {
+    const expectPermissionCapabilities = <P extends string>(resourceType: {
+      readonly permissions: ReadonlyArray<P>;
+      readonly permissionCapabilities: Readonly<Record<P, ReadonlyArray<string>>>;
+    }): void => {
+      expect(Object.keys(resourceType.permissionCapabilities).sort()).toEqual([...resourceType.permissions].sort());
+      for (const permission of resourceType.permissions) {
+        const maybeCapabilities = Option.fromUndefinedOr(resourceType.permissionCapabilities[permission]);
+        expect(Option.isSome(maybeCapabilities)).toBe(true);
+        if (Option.isNone(maybeCapabilities)) continue;
+        expect(maybeCapabilities.value.length).toBeGreaterThan(0);
+        for (const capability of maybeCapabilities.value) {
+          expect(capability.trim().length).toBeGreaterThan(0);
+        }
+      }
+    };
+
+    expect(Object.keys(packageRegistry.resourceTypes)).toEqual(["organization", "package"]);
+    expectPermissionCapabilities(organization);
+    expectPermissionCapabilities(pkg);
   });
 });
