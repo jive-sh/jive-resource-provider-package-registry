@@ -223,8 +223,8 @@ test("extractResourceProviderManifest and validateResourceProvider serialize pac
   expect("setup" in maybeEncodedPkg.value).toBe(true);
   expect("permissionCapabilities" in maybeEncodedOrg.value).toBe(true);
   expect("permissionCapabilities" in maybeEncodedPkg.value).toBe(true);
-  expect(maybeEncodedOrg.value.permissionCapabilities).toEqual(organization.permissionCapabilities);
-  expect(maybeEncodedPkg.value.permissionCapabilities).toEqual(pkg.permissionCapabilities);
+  expect(Option.fromUndefinedOr(maybeEncodedOrg.value.permissionCapabilities)).toEqual(Option.some(organization.permissionCapabilities));
+  expect(Option.fromUndefinedOr(maybeEncodedPkg.value.permissionCapabilities)).toEqual(Option.some(pkg.permissionCapabilities));
 
   const decoded = Schema.decodeUnknownSync(ResourceProviderManifestSchema, { onExcessProperty: "error" })(encoded);
   expect(decoded).toEqual(manifest);
